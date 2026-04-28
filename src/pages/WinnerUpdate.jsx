@@ -75,7 +75,7 @@ const WinnerUpdate = () => {
       <Navbar />
       <div className="flex">
         <Sidebar />
-        <main className="flex-1 ml-56 p-4">
+        <main id="main-content" className="flex-1 ml-56 p-4">
           <Button
             variant="ghost"
             onClick={() => navigate('/admin-dashboard')}

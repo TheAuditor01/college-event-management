@@ -8,6 +8,11 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:5173';
 
+// In production (Replit), allow same-origin requests since frontend is served by backend
+const corsOptions = process.env.NODE_ENV === 'production' 
+  ? { origin: true, credentials: true }
+  : { origin: CORS_ORIGIN, credentials: true };
+
 // Rate limiting middleware
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
@@ -28,11 +33,49 @@ const authLimiter = rateLimit({
 
 // Middleware
 app.use(limiter);
-app.use(cors({
-  origin: CORS_ORIGIN,
-  credentials: true
-}));
+app.use(cors(corsOptions));
 app.use(bodyParser.json());
+
+// Request logging middleware
+app.use((req, res, next) => {
+  const start = Date.now();
+  res.on('finish', () => {
+    const duration = Date.now() - start;
+    console.log(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl} ${res.statusCode} ${duration}ms`);
+  });
+  next();
+});
+
+// Sanitization helper function to prevent XSS
+const sanitizeInput = (input) => {
+  if (typeof input !== 'string') return input;
+  return input
+    .trim()
+    .replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#x27;'
+    }[char]));
+};
+
+const sanitizeObject = (obj) => {
+  if (!obj || typeof obj !== 'object') return obj;
+  const sanitized = {};
+  for (const key in obj) {
+    if (obj.hasOwnProperty(key)) {
+      if (Array.isArray(obj[key])) {
+        sanitized[key] = obj[key].map(item => typeof item === 'string' ? sanitizeInput(item) : item);
+      } else if (typeof obj[key] === 'string') {
+        sanitized[key] = sanitizeInput(obj[key]);
+      } else {
+        sanitized[key] = obj[key];
+      }
+    }
+  }
+  return sanitized;
+};
 
 // Validation helper functions
 const validateEvent = (eventData) => {
@@ -290,20 +333,22 @@ app.get('/api/events/:id', (req, res) => {
 });
 
 app.post('/api/events', (req, res) => {
-  const validationErrors = validateEvent(req.body);
+  const sanitizedBody = sanitizeObject(req.body);
+  const validationErrors = validateEvent(sanitizedBody);
   if (validationErrors.length > 0) {
     return res.json({ success: false, error: validationErrors.join(', ') });
   }
   
-  const newEvent = { ...req.body, id: Date.now(), createdAt: new Date().toISOString(), registeredTeams: 0 };
+  const newEvent = { ...sanitizedBody, id: Date.now(), createdAt: new Date().toISOString(), registeredTeams: 0 };
   events.push(newEvent);
   res.json({ success: true, data: newEvent });
 });
 
 app.put('/api/events/:id', (req, res) => {
+  const sanitizedBody = sanitizeObject(req.body);
   const index = events.findIndex(e => e.id === parseInt(req.params.id));
   if (index !== -1) {
-    events[index] = { ...events[index], ...req.body };
+    events[index] = { ...events[index], ...sanitizedBody };
     res.json({ success: true, data: events[index] });
   } else {
     res.json({ success: false, error: 'Event not found' });
@@ -315,6 +360,20 @@ app.delete('/api/events/:id', (req, res) => {
   if (index !== -1) {
     events.splice(index, 1);
     res.json({ success: true });
+  } else {
+    res.json({ success: false, error: 'Event not found' });
+  }
+});
+
+app.put('/api/events/:id/cancel', (req, res) => {
+  const { reason } = req.body;
+  const index = events.findIndex(e => e.id === parseInt(req.params.id));
+  if (index !== -1) {
+    events[index].status = 'cancelled';
+    events[index].cancellationReason = reason || '';
+    events[index].cancelledAt = new Date().toISOString();
+    console.log(`[EVENT] Cancelled event #${events[index].id}: ${events[index].name}`);
+    res.json({ success: true, data: events[index] });
   } else {
     res.json({ success: false, error: 'Event not found' });
   }
@@ -342,12 +401,13 @@ app.get('/api/registrations/student/:studentId', (req, res) => {
 });
 
 app.post('/api/registrations', (req, res) => {
-  const validationErrors = validateRegistration(req.body);
+  const sanitizedBody = sanitizeObject(req.body);
+  const validationErrors = validateRegistration(sanitizedBody);
   if (validationErrors.length > 0) {
     return res.json({ success: false, error: validationErrors.join(', ') });
   }
   
-  const { eventId, studentId } = req.body;
+  const { eventId, studentId } = sanitizedBody;
   
   // Check for duplicate registration
   const existingRegistration = registrations.find(
@@ -358,7 +418,7 @@ app.post('/api/registrations', (req, res) => {
     return res.json({ success: false, error: 'You are already registered for this event' });
   }
   
-  const newRegistration = { ...req.body, id: Date.now(), registeredAt: new Date().toISOString(), attended: false };
+  const newRegistration = { ...sanitizedBody, id: Date.now(), registeredAt: new Date().toISOString(), attended: false };
   registrations.push(newRegistration);
   
   // Update event registered count
@@ -394,7 +454,18 @@ app.post('/api/certificates', (req, res) => {
   res.json({ success: true, data: newCertificate });
 });
 
+// Serve static frontend in production
+if (process.env.NODE_ENV === 'production') {
+  const path = require('path');
+  app.use(express.static(path.join(__dirname, '../dist')));
+  app.get('*', (req, res) => {
+    if (!req.path.startsWith('/api')) {
+      res.sendFile(path.join(__dirname, '../dist', 'index.html'));
+    }
+  });
+}
+
 // Start server
 app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+  console.log(`[SERVER] Running on http://localhost:${PORT} (${process.env.NODE_ENV || 'development'})`);
 });

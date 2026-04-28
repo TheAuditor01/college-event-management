@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 
 const Button = ({ children, variant = 'primary', size = 'md', className = '', 'aria-label': ariaLabel, ...props }) => {
   const baseStyles = 'font-medium border transition-all duration-200 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed';
@@ -27,6 +28,22 @@ const Button = ({ children, variant = 'primary', size = 'md', className = '', 'a
       {children}
     </button>
   );
+};
+
+Button.propTypes = {
+  children: PropTypes.node.isRequired,
+  variant: PropTypes.oneOf(['primary', 'secondary', 'outline', 'danger', 'ghost']),
+  size: PropTypes.oneOf(['sm', 'md', 'lg']),
+  className: PropTypes.string,
+  'aria-label': PropTypes.string,
+  disabled: PropTypes.bool
+};
+
+Button.defaultProps = {
+  variant: 'primary',
+  size: 'md',
+  className: '',
+  disabled: false
 };
 
 export default Button;

@@ -59,22 +59,11 @@ const isValid = await bcrypt.compare(inputPassword, hashedPassword);
 
 ---
 
-### 3. No Input Sanitization
-**Severity:** HIGH  
+### ~~3. No Input Sanitization~~ ✅ RESOLVED
+**Severity:** HIGH
 **Location:** All API endpoints in `backend/server.js`
 
-**Issue:** No sanitization of user inputs before processing or storage.
-
-**Impact:**
-- SQL injection vulnerability (when database is added)
-- XSS vulnerability
-- Data corruption
-
-**Recommendation:**
-- Implement input validation library (e.g., Joi, Zod)
-- Sanitize all user inputs
-- Implement prepared statements for database queries
-- Add server-side validation for all endpoints
+**Resolved:** Added `sanitizeInput` and `sanitizeObject` helpers. Applied to all POST/PUT event and registration endpoints.
 
 ---
 
@@ -140,20 +129,11 @@ const isValid = await bcrypt.compare(inputPassword, hashedPassword);
 
 ## 🔵 Form Validation Issues
 
-### 13. No Duplicate Registration Prevention
-**Severity:** MEDIUM  
+### ~~13. No Duplicate Registration Prevention~~ ✅ RESOLVED
+**Severity:** MEDIUM
 **Location:** `EventRegistration.jsx`, backend
 
-**Issue:** Students can register for same event multiple times.
-
-**Impact:**
-- Duplicate registrations
-- Confusion
-
-**Recommendation:**
-- Check for existing registrations before creating new one
-- Show error if already registered
-- Add unique constraint on (eventId, studentId) in database
+**Resolved:** Backend checks for existing registration with same eventId + studentId before creating new one. Returns error if already registered.
 
 ---
 
@@ -243,21 +223,11 @@ const handleScan = () => {
 
 ---
 
-### 20. No Event Cancellation
-**Severity:** LOW  
+### ~~20. No Event Cancellation~~ ✅ RESOLVED
+**Severity:** LOW
 **Location:** Event management
 
-**Issue:** Events cannot be cancelled, only deleted.
-
-**Impact:**
-- No way to mark events as cancelled
-- Registered students not notified
-
-**Recommendation:**
-- Add event status: 'cancelled'
-- Implement cancellation notification
-- Show cancelled events in dashboard
-- Allow cancellation with reason
+**Resolved:** Added `PUT /api/events/:id/cancel` endpoint. Admin dashboard has cancel button with confirmation. Cancelled events show "Cancelled" badge.
 
 ---
 
@@ -391,19 +361,11 @@ const handleScan = () => {
 
 ---
 
-### 29. No Prop Types
-**Severity:** LOW  
+### ~~29. No Prop Types~~ ✅ RESOLVED
+**Severity:** LOW
 **Location:** All components
 
-**Issue:** No prop validation.
-
-**Impact:**
-- Runtime errors
-- Harder to debug
-
-**Recommendation:**
-- Add prop-types (if staying with JavaScript)
-- Or migrate to TypeScript
+**Resolved:** Added `prop-types` to Button, Card, and Input components with validation and default props.
 
 ---
 

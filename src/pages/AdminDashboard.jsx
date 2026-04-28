@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
-import { Calendar, Users, TrendingUp, Clock, Plus } from 'lucide-react';
+import { Calendar, Users, TrendingUp, Clock, Plus, XCircle } from 'lucide-react';
 import Card from '../components/Card';
 import Button from '../components/Button';
 import Navbar from '../components/Navbar';
@@ -14,6 +14,7 @@ const AdminDashboard = () => {
   const [registrations, setRegistrations] = useState([]);
   const [stats, setStats] = useState({ totalEvents: 0, totalRegistrations: 0, upcomingEvents: 0, activeEvents: 0 });
   const [loading, setLoading] = useState(true);
+  const [cancellingId, setCancellingId] = useState(null);
 
   useEffect(() => {
     loadData();
@@ -60,7 +61,7 @@ const AdminDashboard = () => {
       <Navbar />
       <div className="flex">
         <Sidebar />
-        <main className="flex-1 ml-56 p-4">
+        <main id="main-content" className="flex-1 ml-56 p-4">
           <div className="mb-4">
             <h1 className="text-2xl font-semibold text-gray-900">Administrator Dashboard</h1>
             <p className="text-gray-600 text-sm mt-1">Manage events and track registrations</p>
@@ -163,6 +164,29 @@ const AdminDashboard = () => {
                         <Link to={`/edit-event/${event.id}`}>
                           <Button variant="outline" size="sm">Edit</Button>
                         </Link>
+                        {event.status !== 'cancelled' && (
+                          <Button 
+                            variant="danger" 
+                            size="sm" 
+                            disabled={cancellingId === event.id}
+                            onClick={async () => {
+                              if (window.confirm(`Cancel event "${event.name}"? This will notify registered students.`)) {
+                                setCancellingId(event.id);
+                                const res = await api.cancelEvent(event.id);
+                                if (res.success) {
+                                  loadData();
+                                }
+                                setCancellingId(null);
+                              }
+                            }}
+                          >
+                            <XCircle className="w-3 h-3 mr-1" />
+                            Cancel
+                          </Button>
+                        )}
+                        {event.status === 'cancelled' && (
+                          <span className="px-2 py-1 text-xs font-medium bg-red-50 text-red-700 border border-red-300">Cancelled</span>
+                        )}
                       </div>
                     </td>
                   </tr>

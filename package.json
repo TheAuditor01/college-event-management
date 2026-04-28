@@ -9,12 +9,15 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "backend": "cd backend && node server.js",
-    "start": "concurrently \"npm run backend\" \"npm run dev\""
+    "start": "concurrently \"npm run backend\" \"npm run dev\"",
+    "build:prod": "npm install && npm run build && cd backend && npm install",
+    "start:prod": "npm run build:prod && cd backend && node server.js"
   },
   "dependencies": {
     "html5-qrcode": "^2.3.8",
     "jspdf": "^4.2.1",
     "lucide-react": "^1.11.0",
+    "prop-types": "^15.8.1",
     "qrcode.react": "^4.2.0",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",

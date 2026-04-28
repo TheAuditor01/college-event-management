@@ -72,7 +72,7 @@ const EditEvent = () => {
       <Navbar />
       <div className="flex">
         <Sidebar />
-        <main className="flex-1 ml-56 p-4">
+        <main id="main-content" className="flex-1 ml-56 p-4">
           <div className="mb-4">
             <h1 className="text-2xl font-semibold text-gray-900">Edit Event</h1>
             <p className="text-gray-600 text-sm mt-1">Update event details</p>

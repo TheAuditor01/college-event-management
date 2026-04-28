@@ -92,7 +92,7 @@ const Notifications = () => {
       <Navbar />
       <div className="flex">
         <Sidebar />
-        <main className="flex-1 ml-56 p-4">
+        <main id="main-content" className="flex-1 ml-56 p-4">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h1 className="text-2xl font-semibold text-gray-900">Notifications</h1>

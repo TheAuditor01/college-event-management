@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
 
 // Simulate API calls with delays (for consistency with mockApi)
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
@@ -107,6 +107,21 @@ export const api = {
     } catch (error) {
       console.error('Delete event error:', error);
       return { success: false, error: 'Failed to delete event. Please try again.' };
+    }
+  },
+
+  cancelEvent: async (eventId, reason = '') => {
+    await delay(300);
+    try {
+      const response = await fetch(`${API_BASE}/events/${eventId}/cancel`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason })
+      });
+      return await handleResponse(response);
+    } catch (error) {
+      console.error('Cancel event error:', error);
+      return { success: false, error: 'Failed to cancel event. Please try again.' };
     }
   },
 

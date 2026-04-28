@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate, lazy, Suspense } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { EventProvider } from './contexts/EventContext';
 import { ToastProvider } from './contexts/ToastContext';

@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 
 const Input = ({ label, error, className = '', helperText, id, required, ...props }) => {
   const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
@@ -26,6 +27,26 @@ const Input = ({ label, error, className = '', helperText, id, required, ...prop
       {helperText && !error && <p id={`${inputId}-helper`} className="mt-1 text-sm text-gray-500">{helperText}</p>}
     </div>
   );
+};
+
+Input.propTypes = {
+  label: PropTypes.string,
+  error: PropTypes.string,
+  className: PropTypes.string,
+  helperText: PropTypes.string,
+  id: PropTypes.string,
+  required: PropTypes.bool,
+  type: PropTypes.string,
+  placeholder: PropTypes.string,
+  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  onChange: PropTypes.func,
+  disabled: PropTypes.bool
+};
+
+Input.defaultProps = {
+  className: '',
+  required: false,
+  type: 'text'
 };
 
 export default Input;

@@ -115,7 +115,7 @@ const CreateEvent = () => {
       <Navbar />
       <div className="flex">
         <Sidebar />
-        <main className="flex-1 ml-56 p-4">
+        <main id="main-content" className="flex-1 ml-56 p-4">
           <div className="mb-4">
             <h1 className="text-2xl font-semibold text-gray-900">Create New Event</h1>
             <p className="text-gray-600 text-sm mt-1">Fill in the details to create a new event</p>
